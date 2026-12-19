@@ -1,15 +1,32 @@
-# Our self-hosted setup (3 sorters on one mini PC)
+# Our self-hosted setup (3 sorters on one host)
 
-This fork runs Mault on one always-on mini PC at the sorting site. Self-hosted Mault has every plan feature unlocked (no billing), and this fork adds:
+This fork runs Mault on one always-on host at the sorting site: a spare Mac mini (see "Mac mini as the control centre" below) or a Linux mini PC. Self-hosted Mault has every plan feature unlocked (no billing), and this fork adds:
 
 - Card Kingdom prices converted to AUD at each daily price sync (rate from api.frankfurter.dev, ECB daily rates)
 - An AUD price sort in card grids
 - Up to 10 sorters connected at once per organization (upstream allows 3)
 
-## Hardware
+## Mac mini as the control centre
+
+The Mac mini (2018, quad-core i3) sits beside the sorters with no screen. It runs the Mault server in Docker and a Chrome window that drives all three stations; your mate controls it from his main desktop.
+
+Why Chrome runs on the Mac: Mault's webcams and USB sorters are driven by the browser that has them plugged in. A browser on another computer can't reach a webcam or USB board on the Mac, so the scanning tab has to live on the Mac and he reaches it with screen sharing.
+
+1. Install Docker Desktop (or OrbStack), Git and Chrome. Follow "Install" below in Terminal, using `~/mault` instead of `/opt/mault`. Skip the `apt` line.
+2. System Settings: sign in automatically as the Mault user, never sleep, "Start up automatically after a power failure", turn on Screen Sharing (General, Sharing). Set Docker and Chrome to open at login.
+3. Plug in an HDMI dummy plug (about A$10) so screen sharing gets a full-size desktop with no monitor attached.
+4. In Chrome on the Mac open http://localhost:8080, add the three stations, and allow camera and USB access once. Chrome remembers both for that address.
+5. From his desktop:
+   - Control the scanning tab: on a Mac, Finder, Network, the Mac mini, Share Screen. On Windows, a VNC viewer (RealVNC Viewer, free) to `macmini.local`.
+   - Everything else (collections, reviews, prices, exports, storage, repacks setup) works straight from his own browser at `http://macmini.local:8080`, no screen sharing needed.
+   - To just watch, use the scanner's live monitor link or the All sorters overview.
+
+Run the cron jobs below with `crontab -e` on the Mac too (replace `/opt/mault` with `~/mault`). Tailscale has a Mac app.
+
+## Hardware (Linux mini PC option)
 
 - Mini PC: any x86 box with 4+ cores, 16 GB RAM, 256 GB+ SSD (a used Intel N100 class box is plenty). Ubuntu Server 24.04 LTS.
-- One manual-focus USB webcam per sorter (Mault suggests the Anker PowerConf C200). Spread the webcams over different USB ports or a powered hub; three webcams on one hub port can run out of USB bandwidth.
+- (Applies to the Mac too from here.) One manual-focus USB webcam per sorter (Mault suggests the Anker PowerConf C200). Spread the webcams over different USB ports or a powered hub; three webcams on one hub port can run out of USB bandwidth.
 - One USB data cable per sorter ESP32, plus its 6V 3A servo supply.
 - A screen, keyboard and mouse at the site (scanning runs in a browser on the mini PC).
 
