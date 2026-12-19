@@ -90,7 +90,16 @@ sudo tailscale serve --bg 8080
 
 This gives an HTTPS address like `https://mault-pc.<tailnet>.ts.net` that works from any device on your tailnet. Set `WEB_URL` in `.env` to that address and run `docker compose up -d` so links the app builds point there. Nothing is exposed to the internet.
 
-## 6. Backups
+## 6. Discord alerts
+
+Mault's own Discord bot is already in `docker-compose.yml`; it only needs a bot token.
+
+1. At discord.com/developers/applications create an application, add a Bot, copy its token and the application ID.
+2. In `.env` set `DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID` (the application ID) and `BOT_API_SECRET` (`openssl rand -hex 32`), then `docker compose up -d`.
+3. Invite the bot to your server, run `/link` in Discord to link it to the Mault organization, then `/notify-channel` in the channel for jams and errors.
+4. In Mault, Settings, Integrations: pick channels for the scan feed and add notification rules (for example, post any card worth A$20 or more).
+
+## 7. Backups
 
 Nightly database dump, kept for 14 days:
 
@@ -100,7 +109,7 @@ Nightly database dump, kept for 14 days:
 
 Copy `/opt/mault-backups` off the box now and then (a USB stick or another machine over Tailscale).
 
-## 7. Updates
+## 8. Updates
 
 Pull upstream Mault into this fork on GitHub (Sync fork), then on the mini PC:
 
