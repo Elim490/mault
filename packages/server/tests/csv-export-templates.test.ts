@@ -9,6 +9,7 @@ import {
   customExportAdapter,
   customExportFormatKey,
   customExportTemplateGuid,
+  DEFAULT_CONDITION_MULTIPLIERS,
   type ExportContext,
   type PlayingCardWithDistance,
 } from "@magic-vault/shared";
@@ -96,4 +97,27 @@ test("custom export: templates refuse unknown copy columns and game price fields
   assert.ok(hasOnlyTemplateFields([{ source: "field", key: "artist", header: null }], fieldDefinitions));
   assert.ok(!hasOnlyTemplateFields([{ source: "field", key: "priceUsd", header: null }], fieldDefinitions));
   assert.ok(!hasOnlyTemplateFields([{ source: "field", key: "missing", header: null }], fieldDefinitions));
+});
+
+test("custom export: one column per price source, in each source's currency", () => {
+  const adapter = customExportAdapter({
+    guid: TEMPLATE_GUID,
+    name: "My Shop",
+    gameKey: "mtg",
+    columns: [
+      { source: "copy", key: "name", header: null },
+      { source: "copy", key: "priceTcgplayer", header: null },
+      { source: "copy", key: "priceCardmarket", header: null },
+      { source: "copy", key: "priceCardKingdom", header: null },
+    ],
+  });
+  const pricedCard = { ...card, price: 1, priceEur: 0.9, priceCardKingdom: 1.75 } as unknown as PlayingCardWithDistance;
+  const [headers, row] = buildExportCsv(
+    adapter,
+    [{ card: pricedCard, isFoil: false, condition: "NM", language: "en" }],
+    { ...ctx, pricing: { source: "cardkingdom", conditionMultipliers: DEFAULT_CONDITION_MULTIPLIERS } },
+    true,
+  ).split("\n");
+  assert.equal(headers, "Name,TCGplayer Price (USD),Cardmarket Price (EUR),Card Kingdom Price (AUD)");
+  assert.equal(row, "Lightning Bolt,1.00,0.90,1.75");
 });

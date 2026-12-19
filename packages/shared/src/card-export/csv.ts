@@ -3,7 +3,7 @@ import {
   GENERIC_CSV_PRIMARY_PRICE_COLUMN,
   PRICE_SOURCE_EXPORT_LABELS,
 } from "../constants/card-export.constant";
-import { PRICE_SOURCE_FIELDS } from "../constants/price-source.constant";
+import { PRICE_SOURCE_FIELDS, PRICE_SOURCES } from "../constants/price-source.constant";
 import { getCardValue } from "../evaluate-bin";
 import { cardPriceFor } from "../price-source";
 import { conditionLabel, csvEscape, finishLabel } from "./base";
@@ -13,6 +13,7 @@ import type {
   GroupedEntry,
 } from "../interfaces/card-export.interface";
 import type { FieldMeta } from "../interfaces/sort-bins.interface";
+import type { PriceSource } from "../interfaces/price-source.interface";
 
 function genericCsvColumns(ctx: ExportContext): (FieldMeta | typeof GENERIC_CSV_PRIMARY_PRICE_COLUMN)[] {
   if (!ctx.pricing) return ctx.fieldDefinitions;
@@ -26,23 +27,33 @@ function genericCsvColumns(ctx: ExportContext): (FieldMeta | typeof GENERIC_CSV_
   ];
 }
 
-function primaryPriceHeader(ctx: ExportContext): string {
-  const source = ctx.pricing!.source;
+export function priceSourceExportHeader(source: PriceSource): string {
   return `${PRICE_SOURCE_EXPORT_LABELS[source]} Price (${PRICE_SOURCE_FIELDS[source].currency})`;
 }
 
-export function primaryPriceValue(
+function primaryFirstPriceSources(ctx: ExportContext): PriceSource[] {
+  const primary = ctx.pricing!.source;
+  return [primary, ...PRICE_SOURCES.filter((source) => source !== primary)];
+}
+
+export function priceSourceExportValue(
   { card, isFoil, foilType, stamp, condition }: GroupedEntry,
   ctx: ExportContext,
+  source: PriceSource,
 ): string {
+  if (!ctx.pricing) return "";
   const price = cardPriceFor(
     card,
     { isFoil, foilType, stamp },
-    ctx.pricing!.source,
+    source,
     condition,
-    ctx.pricing!.conditionMultipliers,
+    ctx.pricing.conditionMultipliers,
   );
   return price == null ? "" : price.toFixed(2);
+}
+
+export function primaryPriceValue(entry: GroupedEntry, ctx: ExportContext): string {
+  return priceSourceExportValue(entry, ctx, ctx.pricing!.source);
 }
 
 export const csvAdapter: ExportAdapter = {
@@ -60,8 +71,10 @@ export const csvAdapter: ExportAdapter = {
     "Condition",
     "Set",
     "Card Number",
-    ...genericCsvColumns(ctx).map((column) =>
-      csvEscape(column === GENERIC_CSV_PRIMARY_PRICE_COLUMN ? primaryPriceHeader(ctx) : column.label),
+    ...genericCsvColumns(ctx).flatMap((column) =>
+      column === GENERIC_CSV_PRIMARY_PRICE_COLUMN
+        ? primaryFirstPriceSources(ctx).map((source) => csvEscape(priceSourceExportHeader(source)))
+        : [csvEscape(column.label)],
     ),
   ],
   row: (entry, ctx) => {
@@ -75,11 +88,13 @@ export const csvAdapter: ExportAdapter = {
       conditionLabel(condition),
       card.set.toUpperCase(),
       card.collectorNumber,
-      ...genericCsvColumns(ctx).map((column) => {
-        if (column === GENERIC_CSV_PRIMARY_PRICE_COLUMN) return primaryPriceValue(entry, ctx);
+      ...genericCsvColumns(ctx).flatMap((column) => {
+        if (column === GENERIC_CSV_PRIMARY_PRICE_COLUMN) {
+          return primaryFirstPriceSources(ctx).map((source) => priceSourceExportValue(entry, ctx, source));
+        }
         const value = getCardValue(card, column.field, ctx.fieldDefinitions);
-        if (Array.isArray(value)) return csvEscape(value.join("; "));
-        return csvEscape(value === null ? "" : String(value));
+        if (Array.isArray(value)) return [csvEscape(value.join("; "))];
+        return [csvEscape(value === null ? "" : String(value))];
       }),
     ];
   },

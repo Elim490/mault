@@ -482,6 +482,9 @@
       "language": "Sprache",
       "stamp": "Stempel",
       "price": "Marktpreis (deine Preisquelle)",
+      "priceTcgplayer": "TCGplayer-Preis (USD)",
+      "priceCardmarket": "Cardmarket-Preis (EUR)",
+      "priceCardKingdom": "Card-Kingdom-Preis (AUD)",
       "storageLocation": "Lagerort",
       "binNumber": "Fachnummer (nur wenn Exemplare nicht zusammengefasst werden)",
       "cardId": "Karten-ID"
