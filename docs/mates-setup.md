@@ -96,8 +96,8 @@ Mault's own Discord bot is already in `docker-compose.yml`; it only needs a bot 
 
 1. At discord.com/developers/applications create an application, add a Bot, copy its token and the application ID.
 2. In `.env` set `DISCORD_BOT_TOKEN`, `DISCORD_CLIENT_ID` (the application ID) and `BOT_API_SECRET` (`openssl rand -hex 32`), then `docker compose up -d`.
-3. Invite the bot to your server, run `/link` in Discord to link it to the Mault organization, then `/notify-channel` in the channel for jams and errors.
-4. In Mault, Settings, Integrations: pick channels for the scan feed and add notification rules (for example, post any card worth A$20 or more).
+3. Invite the bot to your server and run `/link` in Discord to link it to the Mault organization.
+4. In Mault, Settings, Integrations: pick the channels for alerts (jams, errors, restarts) and the scan feed, and add notification rules (for example, post any card worth A$20 or more).
 
 ## 7. Backups
 
