@@ -68,6 +68,7 @@ export function cardSortOptions(
       sortKeyOnPress: DEFAULT_CARD_SORT,
     },
     ...cardSortableFields(fieldDefinitions, priceSource, {
+      AUD: t("collection.sort.priceAud"),
       USD: t("collection.sort.priceUsd"),
       EUR: t("collection.sort.priceEur"),
       priceChange: includesPriceChangeSort ? t("collection.sort.priceChange") : undefined,

@@ -18,7 +18,7 @@ import type {
 } from "../interfaces/csv-export-templates.interface";
 import type { FieldMeta } from "../interfaces/sort-bins.interface";
 import { conditionLabel, csvEscape, finishLabel } from "./base";
-import { primaryPriceValue } from "./csv";
+import { primaryPriceValue, priceSourceExportValue } from "./csv";
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -89,6 +89,12 @@ function copyColumnValue(key: CsvExportCopyColumnKey, entry: GroupedEntry, ctx: 
       return entry.stamp ?? "";
     case "price":
       return ctx.pricing ? primaryPriceValue(entry, ctx) : "";
+    case "priceTcgplayer":
+      return priceSourceExportValue(entry, ctx, "tcgplayer");
+    case "priceCardmarket":
+      return priceSourceExportValue(entry, ctx, "cardmarket");
+    case "priceCardKingdom":
+      return priceSourceExportValue(entry, ctx, "cardkingdom");
     case "storageLocation":
       return entry.storageStack ?? "";
     case "binNumber":

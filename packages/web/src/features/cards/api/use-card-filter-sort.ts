@@ -89,6 +89,7 @@ export function useCardQueryState(
   const sortableFields = useMemo(
     () =>
       cardSortableFields(fieldDefinitions, priceSource, {
+        AUD: t("cardToolbar.priceSort.aud"),
         USD: t("cardToolbar.priceSort.usd"),
         EUR: t("cardToolbar.priceSort.eur"),
         priceChange: showsPriceChangeSort

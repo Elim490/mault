@@ -1,4 +1,4 @@
-export const MAX_CONNECTED_SORTERS = 3;
+export const MAX_CONNECTED_SORTERS = 10;
 
 export const DEVICE_NAME_MAX_LENGTH = 50;
 export const SORTER_BLUETOOTH_NAME_MAX_BYTES = 29;

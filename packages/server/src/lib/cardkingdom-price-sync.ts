@@ -1,3 +1,7 @@
+import {
+  CARDKINGDOM_PRICE_CURRENCY,
+  CARDKINGDOM_SOURCE_CURRENCY,
+} from "@magic-vault/shared";
 import { lt, max, sql } from "drizzle-orm";
 import { db } from "../db";
 import { cardKingdomPrices } from "../db/schema";
@@ -7,20 +11,42 @@ import { CARDKINGDOM_PRICE_UPSERT_BATCH_SIZE } from "./constants/sync";
 import {
   CARDKINGDOM_DOWNLOAD_TIMEOUT_MS,
   CARDKINGDOM_MIN_PULL_INTERVAL_MS,
+  EXCHANGE_RATE_TIMEOUT_MS,
 } from "./constants/timing";
 import {
   CARDKINGDOM_PRICELIST_URL,
   CARDKINGDOM_SITE_URL,
+  EXCHANGE_RATE_URL,
 } from "./constants/urls";
 import type {
   CardKingdomPriceListEntry,
   CardKingdomPriceListFile,
   CardKingdomSyncResult,
+  ExchangeRateResponse,
 } from "./interfaces/cardkingdom";
 
-function positivePrice(value: string | null): number | null {
+export function convertedPositivePrice(
+  value: string | null,
+  exchangeRate: number,
+): number | null {
   const price = Number(value);
-  return Number.isFinite(price) && price > 0 ? price : null;
+  if (!Number.isFinite(price) || price <= 0) return null;
+  return Math.round(price * exchangeRate * 100) / 100;
+}
+
+export async function fetchCardKingdomExchangeRate(): Promise<number> {
+  const url = `${EXCHANGE_RATE_URL}?base=${CARDKINGDOM_SOURCE_CURRENCY}&symbols=${CARDKINGDOM_PRICE_CURRENCY}`;
+  const res = await fetch(url, {
+    headers: CARD_API_HEADERS,
+    signal: AbortSignal.timeout(EXCHANGE_RATE_TIMEOUT_MS),
+  });
+  if (!res.ok) throw new Error(`GET ${EXCHANGE_RATE_URL} failed: HTTP ${res.status}`);
+  const body = (await res.json()) as ExchangeRateResponse;
+  const rate = body.rates?.[CARDKINGDOM_PRICE_CURRENCY];
+  if (typeof rate !== "number" || !Number.isFinite(rate) || rate <= 0) {
+    throw new Error(`${EXCHANGE_RATE_URL} returned no ${CARDKINGDOM_PRICE_CURRENCY} rate`);
+  }
+  return rate;
 }
 
 function skuParts(entry: CardKingdomPriceListEntry): {
@@ -40,6 +66,7 @@ async function upsertPrices(
   entries: CardKingdomPriceListEntry[],
   baseUrl: string,
   pulledAt: Date,
+  exchangeRate: number,
 ): Promise<void> {
   for (
     let i = 0;
@@ -55,9 +82,9 @@ async function upsertPrices(
           scryfallId: e.scryfall_id || null,
           isFoil: e.is_foil === "true",
           ...skuParts(e),
-          retail: positivePrice(e.price_retail),
+          retail: convertedPositivePrice(e.price_retail, exchangeRate),
           retailQty: e.qty_retail,
-          buylist: positivePrice(e.price_buy),
+          buylist: convertedPositivePrice(e.price_buy, exchangeRate),
           url: e.url ? new URL(e.url, baseUrl).toString() : null,
           updatedAt: pulledAt,
         })),
@@ -104,6 +131,10 @@ export async function syncCardKingdomPrices({
   }
 
   const startedAt = new Date();
+  const exchangeRate = await fetchCardKingdomExchangeRate();
+  log(
+    `Card Kingdom: converting ${CARDKINGDOM_SOURCE_CURRENCY} to ${CARDKINGDOM_PRICE_CURRENCY} at ${exchangeRate}.`,
+  );
   log("Card Kingdom: downloading price list...");
   const res = await fetch(CARDKINGDOM_PRICELIST_URL, {
     headers: CARD_API_HEADERS,
@@ -120,6 +151,7 @@ export async function syncCardKingdomPrices({
     list.data,
     list.meta.base_url || CARDKINGDOM_SITE_URL,
     startedAt,
+    exchangeRate,
   );
 
   const removed = await db

@@ -482,6 +482,9 @@
       "language": "Langue",
       "stamp": "Tampon",
       "price": "Prix du marché (ta source de prix)",
+      "priceTcgplayer": "Prix TCGplayer (USD)",
+      "priceCardmarket": "Prix Cardmarket (EUR)",
+      "priceCardKingdom": "Prix Card Kingdom (AUD)",
       "storageLocation": "Emplacement",
       "binNumber": "Numéro de bac (seulement si les exemplaires ne sont pas regroupés)",
       "cardId": "ID de la carte"
