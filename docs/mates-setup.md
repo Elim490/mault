@@ -1,48 +1,38 @@
-# Our self-hosted setup (3 sorters on one host)
+# Our self-hosted setup (3 sorters on one mini PC)
 
-This fork runs Mault on one always-on host at the sorting site: a spare Mac mini (see "Mac mini as the control centre" below) or a Linux mini PC. Self-hosted Mault has every plan feature unlocked (no billing), and this fork adds:
+This fork runs Mault on one always-on mini PC at the sorting site. Self-hosted Mault has every plan feature unlocked (no billing), and this fork adds:
 
 - Card Kingdom prices converted to AUD at each daily price sync (rate from api.frankfurter.dev, ECB daily rates)
 - An AUD price sort in card grids
+- Every store's price in CSV exports (plain CSV and custom templates)
 - Up to 10 sorters connected at once per organization (upstream allows 3)
 
-## 2012 Mac mini as the control centre
+## Hardware
 
-The 2012 Mac mini (i5) sits beside the sorters with no screen. It runs Ubuntu (not macOS), the Mault server in Docker, and a Chrome window that drives all three stations. Your mate controls it from his Windows desktop.
-
-Why Ubuntu: Apple stopped at macOS Catalina for this model, and current Docker Desktop, OrbStack and Chrome no longer support Catalina. Patching newer macOS onto it (OpenCore Legacy Patcher) works but is fragile for an always-on box. Ubuntu 24.04 LTS installs cleanly on the 2012 Mac mini (it has no T2 chip) and runs Docker and Chrome natively.
-
-Why Chrome runs on the Mac mini: Mault's webcams and USB sorters are driven by the browser that has them plugged in. A browser on another computer can't reach a webcam or USB board on the Mac mini, so the scanning tab lives there and he reaches it with remote desktop.
-
-Upgrades (worth it, about A$80 together):
-- RAM: 8 GB or 16 GB (2x DDR3L 1600 SO-DIMM; the base model shipped with 4 GB, which is too tight for Postgres, the server and Chrome with three cameras).
-- A 2.5" SATA SSD in place of the original hard drive.
-
-Steps:
-1. Flash Ubuntu 24.04 Desktop to a USB stick, plug it in, hold Option at power-on and pick the stick. Install, erasing macOS. Use the Ethernet port (the built-in Wi-Fi needs an extra Broadcom driver).
-2. Settings: Users, automatic login; Power, never blank or suspend; System, Remote Desktop, turn on Desktop Sharing (RDP) and set its user name and password.
-3. Install Google Chrome (the .deb from google.com/chrome) and follow "Install" below. Add Chrome to Startup Applications so it opens at login.
-4. Power back on after a power cut: run `sudo setpci -s 0:1f.0 0xa4.b=0` at every boot (put it in a root crontab `@reboot` line).
-5. Plug in an HDMI dummy plug (about A$10) so remote desktop gets a full-size screen with no monitor attached.
-6. In Chrome on the Mac mini open http://localhost:8080, add the three stations, and allow camera and USB access once. Chrome remembers both for that address.
-7. From his Windows desktop:
-   - Control the scanning screen: Windows' built-in Remote Desktop Connection to the Mac mini's address. If it won't connect after a reboot (a known Ubuntu keyring quirk with automatic login), use the free NoMachine app on both machines instead.
-   - Everything else (collections, reviews, prices, exports, presets, repack setup): his own browser at `http://<mac-mini-address>:8080`, no remote desktop needed.
-   - To just watch, use the All sorters overview or the scanner's live monitor link.
-
-Expect the first card catalog sync to take longer than on a newer PC. The dual-core i5 is enough for three stations at sorter speed, but confirm on the first machine before adding the other two.
-
-## Hardware (Linux mini PC option)
-
-- Mini PC: any x86 box with 4+ cores, 16 GB RAM, 256 GB+ SSD (a used Intel N100 class box is plenty). Ubuntu Server 24.04 LTS.
-- (Applies to the Mac mini too.) One manual-focus USB webcam per sorter (Mault suggests the Anker PowerConf C200). Spread the webcams over different USB ports or a powered hub; three webcams on one hub port can run out of USB bandwidth.
+- Mini PC (a used Intel NUC or similar): x86, 4+ cores, 8 GB RAM minimum (16 GB better), SSD with 128 GB+ free, Ethernet, 4+ USB 3 ports and HDMI. Ubuntu 24.04 LTS Desktop (the desktop edition, because Chrome runs on it).
+- One manual-focus USB webcam per sorter (Mault suggests the Anker PowerConf C200). Spread the webcams over different USB ports or a powered hub; three webcams on one hub port can run out of USB bandwidth.
 - One USB data cable per sorter ESP32, plus its 6V 3A servo supply.
-- A screen, keyboard and mouse at the site (scanning runs in a browser on the mini PC).
+- An HDMI dummy plug (about A$10) so remote desktop gets a full-size screen with no monitor attached.
+
+## The mini PC as the control centre
+
+The mini PC sits beside the sorters with no screen. It runs the Mault server in Docker and a Chrome window that drives all three stations. Your mate controls it from his Windows desktop.
+
+Why Chrome runs on the mini PC: Mault's webcams and USB sorters are driven by the browser that has them plugged in. A browser on another computer can't reach a webcam or USB board on the mini PC, so the scanning tab lives there and he reaches it with remote desktop.
+
+1. Install Ubuntu 24.04 Desktop from a USB stick. Use Ethernet.
+2. Settings: Users, automatic login; Power, never blank or suspend; System, Remote Desktop, turn on Desktop Sharing (RDP) and set its user name and password. In the BIOS, set "restore on AC power loss" to power on.
+3. Install Google Chrome (the .deb from google.com/chrome) and follow "Install" below. Add Chrome to Startup Applications so it opens at login.
+4. In Chrome on the mini PC open http://localhost:8080, add the three stations, and allow camera and USB access once. Chrome remembers both for that address.
+5. From his Windows desktop:
+   - Control the scanning screen: Windows' built-in Remote Desktop Connection to the mini PC's address. If it won't connect after a reboot (a known Ubuntu keyring quirk with automatic login), use the free NoMachine app on both machines instead.
+   - Everything else (collections, reviews, prices, exports, presets, repack setup): his own browser at `http://<mini-pc-address>:8080`, no remote desktop needed.
+   - To just watch, use the All sorters overview or the scanner's live monitor link.
 
 ## 1. Install
 
 ```bash
-sudo apt update && sudo apt install -y git docker.io docker-compose-v2
+sudo apt update && sudo apt install -y git openssl docker.io docker-compose-v2
 sudo usermod -aG docker $USER   # log out and back in
 sudo git clone https://github.com/Elim490/mault.git /opt/mault
 sudo chown -R $USER /opt/mault && cd /opt/mault
