@@ -20,6 +20,12 @@ export interface CardKingdomPriceListFile {
   data: CardKingdomPriceListEntry[];
 }
 
+export interface ExchangeRateResponse {
+  base?: string;
+  date?: string;
+  rates?: Record<string, number>;
+}
+
 export interface CardKingdomSyncResult {
   prices: number;
   removed: number;

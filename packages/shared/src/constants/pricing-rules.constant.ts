@@ -1,3 +1,4 @@
+import { CARDKINGDOM_PRICE_CURRENCY } from "./price-source.constant";
 import type { PricingInput, PricingRuleMatch } from "../interfaces/pricing-rules.interface";
 
 export const PRICING_INPUTS = [
@@ -21,7 +22,7 @@ export const PRICING_INPUT_CURRENCIES: Record<PricingInput, string | null> = {
   cmTrend: "EUR",
   cmAvg7: "EUR",
   cmAvg30: "EUR",
-  ckRetail: "USD",
+  ckRetail: CARDKINGDOM_PRICE_CURRENCY,
 };
 
 export const PRICING_RULE_FINISHES = ["any", "nonfoil", "foil"] as const;

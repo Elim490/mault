@@ -101,7 +101,7 @@ test("inputs fall back in order and a rule without any input falls through", () 
     10,
   );
   const rules = [rule({ id: RULE_A, price: { inputs: ["tcgLow"] } }), rule({ id: RULE_B, price: { inputs: ["ckRetail"] } })];
-  assert.deepEqual(evaluatePricingRules(noLow, rules, "USD"), { price: 12, ruleId: RULE_B });
+  assert.deepEqual(evaluatePricingRules(noLow, rules, "AUD"), { price: 12, ruleId: RULE_B });
 });
 
 test("inputs in another currency are never used", () => {
@@ -116,7 +116,7 @@ test("adjustments, floors, cost margin, bounds and rounding apply in order", () 
   const withCost = rule({ price: { inputs: ["tcgLow"], minMarginOverCostPercent: 50 } });
   assert.equal(evaluatePricingRules(card({ cost: 6 }), [withCost], "USD")?.price, 9);
   const capped = rule({ price: { inputs: ["ckRetail"], maxPrice: 11, rounding: "ninetyNine" } });
-  assert.equal(evaluatePricingRules(card(), [capped], "USD")?.price, 11.99);
+  assert.equal(evaluatePricingRules(card(), [capped], "AUD")?.price, 11.99);
   const minimum = rule({ price: { inputs: ["tcgLow"], adjustAmount: -10, minPrice: 0.25 } });
   assert.equal(evaluatePricingRules(card(), [minimum], "USD")?.price, 0.25);
 });

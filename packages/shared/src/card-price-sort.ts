@@ -37,7 +37,10 @@ function cardPriceFieldCurrency(field: FieldMeta): CardPriceSortCurrency {
 }
 
 function priceSourceCurrency(source: PriceSource): CardPriceSortCurrency {
-  return PRICE_SOURCE_FIELDS[source].currency === "EUR" ? "EUR" : "USD";
+  return (
+    CARD_PRICE_SORT_CURRENCIES.find((currency) => currency === PRICE_SOURCE_FIELDS[source].currency) ??
+    "USD"
+  );
 }
 
 export function cardPriceSortSource(

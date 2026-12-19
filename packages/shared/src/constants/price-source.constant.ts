@@ -11,6 +11,10 @@ export const PRICE_SOURCES: PriceSource[] = [
 
 export const DEFAULT_PRICE_SOURCE: PriceSource = "tcgplayer";
 
+export const CARDKINGDOM_SOURCE_CURRENCY = "USD";
+
+export const CARDKINGDOM_PRICE_CURRENCY = "AUD";
+
 export const PRICE_SOURCE_STORE_NAME_KEYS: Record<PriceSource, string> = {
   tcgplayer: "priceTable.heading",
   cardmarket: "priceTable.cardmarketHeading",
@@ -42,7 +46,7 @@ export const PRICE_SOURCE_FIELDS: Record<PriceSource, PriceSourceFields> = {
   cardkingdom: {
     price: "priceCardKingdom",
     priceFoil: "priceCardKingdomFoil",
-    currency: "USD",
-    symbol: "$",
+    currency: CARDKINGDOM_PRICE_CURRENCY,
+    symbol: "A$",
   },
 };

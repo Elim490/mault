@@ -1590,6 +1590,7 @@
       "scanOrder": "Scanreihenfolge (neueste zuerst)",
       "ascending": "{{field}}, aufsteigend",
       "descending": "{{field}}, absteigend",
+      "priceAud": "Preis (AUD)",
       "priceUsd": "Preis (USD)",
       "priceEur": "Preis (EUR)",
       "priceChange": "Preisänderung seit Scan (%)",

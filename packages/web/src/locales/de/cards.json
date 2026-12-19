@@ -213,6 +213,7 @@
     "sortAscDefault": "Niedrig-Hoch",
     "sortDescDefault": "Hoch-Niedrig",
     "priceSort": {
+      "aud": "Preis (AUD)",
       "usd": "Preis (USD)",
       "eur": "Preis (EUR)",
       "change": "Preisänderung seit Scan (%)",

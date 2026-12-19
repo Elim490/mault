@@ -80,7 +80,7 @@ test("string price fields such as Yu-Gi-Oh's are replaced too", () => {
 });
 
 test("each currency sorts by the org's source when it matches, else the default store", () => {
-  assert.equal(cardPriceSortSource("USD", "cardkingdom"), "cardkingdom");
+  assert.equal(cardPriceSortSource("AUD", "cardkingdom"), "cardkingdom");
   assert.equal(cardPriceSortSource("USD", "cardmarket"), "tcgplayer");
   assert.equal(cardPriceSortSource("EUR", "tcgplayer"), "cardmarket");
   assert.equal(cardPriceSortCurrencyOf("$price.eur"), "EUR");

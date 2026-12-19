@@ -52,6 +52,7 @@ export const CARDMARKET_CATALOG_URL =
   "https://downloads.s3.cardmarket.com/productCatalog";
 export const CARDKINGDOM_PRICELIST_URL =
   "https://api.cardkingdom.com/api/v2/pricelist";
+export const EXCHANGE_RATE_URL = "https://api.frankfurter.dev/v1/latest";
 export const CARDKINGDOM_SITE_URL = "https://www.cardkingdom.com/";
 export const TCGPLAYER_SITE_URL = "https://www.tcgplayer.com";
 export const CARDMARKET_SITE_ORIGIN = "https://www.cardmarket.com";
